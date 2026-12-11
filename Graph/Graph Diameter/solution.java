@@ -1,56 +1,48 @@
 import java.util.*;
 
 class Solution {
-    public int diameter(int V, int[][] edges) {
-        // Build adjacency list
-        List<List<Integer>> adj = new ArrayList<>();
-        for (int i = 0; i < V; i++) {
-            adj.add(new ArrayList<>());
+    public int diameter(ArrayList<ArrayList<Integer>> adj) {
+        int n = adj.size();
+        if (n <= 1) {
+            return 0;
         }
-        for (int[] edge : edges) {
-            int u = edge[0];
-            int v = edge[1];
-            adj.get(u).add(v);
-            adj.get(v).add(u);
-        }
-        
-        // Step 1: BFS from node 0 to find farthest node
-        int[] firstBFS = bfs(0, adj, V);
-        int farthestNode1 = firstBFS[0];
-        
-        // Step 2: BFS from farthestNode1 to find farthest node and distance
-        int[] secondBFS = bfs(farthestNode1, adj, V);
-        int diameter = secondBFS[1];
-        
-        return diameter;
+
+        // First BFS from node 0 to find one endpoint of the diameter
+        int[] first = bfs(0, n, adj);
+        int farNode = first[0];
+
+        // Second BFS from farNode to find the diameter length (in edges)
+        int[] second = bfs(farNode, n, adj);
+        return second[1];
     }
-    
-    private int[] bfs(int start, List<List<Integer>> adj, int V) {
-        int[] dist = new int[V];
+
+    // Returns {farthestNode, distanceFromStart}
+    private int[] bfs(int start, int n, ArrayList<ArrayList<Integer>> adj) {
+        int[] dist = new int[n];
         Arrays.fill(dist, -1);
         Queue<Integer> queue = new LinkedList<>();
-        
+
         dist[start] = 0;
         queue.offer(start);
-        
+
         int farthestNode = start;
         int maxDist = 0;
-        
+
         while (!queue.isEmpty()) {
-            int u = queue.poll();
-            
-            for (int v : adj.get(u)) {
-                if (dist[v] == -1) { // not visited
-                    dist[v] = dist[u] + 1;
-                    queue.offer(v);
-                    if (dist[v] > maxDist) {
-                        maxDist = dist[v];
-                        farthestNode = v;
-                    }
+            int curr = queue.poll();
+            if (dist[curr] > maxDist) {
+                maxDist = dist[curr];
+                farthestNode = curr;
+            }
+
+            for (int next : adj.get(curr)) {
+                if (dist[next] == -1) {
+                    dist[next] = dist[curr] + 1;
+                    queue.offer(next);
                 }
             }
         }
-        
+
         return new int[]{farthestNode, maxDist};
     }
 }
